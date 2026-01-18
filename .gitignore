@@ -1,0 +1,39 @@
+# Generated certificates and keys
+certs/
+*.pem
+*.key
+*.crt
+*.csr
+*.srl
+
+# Docker
+.docker/
+
+# C/C++ build artifacts
+*.o
+*.a
+*.so
+*.out
+wolfssl-server
+wolfssl-client
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  # Certificate Authority - generates all certificates
+  ca:
+    build:
+      context: ./ca
+      dockerfile: Dockerfile
+    container_name: wolfssl-ca
+    volumes:
+      - ./certs:/certs
+    networks:
+      - wolfssl-net
+
+  # Server running Python app with WolfSSL
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: wolfssl-server
+    depends_on:
+      ca:
+        condition: service_completed_successfully
+    ports:
+      - "8443:8443"
+    volumes:
+      - ./certs:/certs:ro
+    networks:
+      - wolfssl-net
+    environment:
+      - SERVER_PORT=8443
+
+  # Client that makes requests to the server
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    container_name: wolfssl-client
+    depends_on:
+      - server
+    volumes:
+      - ./certs:/certs:ro
+    networks:
+      - wolfssl-net
+    environment:
+      - SERVER_HOST=server
+      - SERVER_PORT=8443
+    stdin_open: true
+    tty: true
+
+networks:
+  wolfssl-net:
+    driver: bridge
