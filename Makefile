@@ -26,7 +26,7 @@ logs:
 	docker-compose logs -f
 
 test:
-	docker exec -it wolfssl-client /app/wolfssl-client
+	docker exec -it wolfssl-client-c /app/wolfssl-client
 
 clean:
 	docker-compose down -v

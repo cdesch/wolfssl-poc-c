@@ -2,6 +2,15 @@
 
 A complete proof-of-concept demonstrating secure HTTPS communication using WolfSSL in Docker containers with mutual TLS authentication.
 
+## Quick
+
+```shell
+make build
+docker compose up
+## In separate terminal
+docker exec -it wolfssl-client-c /app/wolfssl-client
+```
+
 ## Overview
 
 This POC consists of three Docker containers:
@@ -21,7 +30,7 @@ This POC consists of three Docker containers:
        ├─── Creates: ca-cert.pem, ca-key.pem
        ├─── Issues: server-cert.pem, server-key.pem
        └─── Issues: client-cert.pem, client-key.pem
-       
+
 ┌──────────────────┐          ┌──────────────────┐
 │ Server Container │◄────────►│ Client Container │
 │ (Python + SSL)   │   TLS    │ (Python + SSL)   │
@@ -40,16 +49,19 @@ This POC consists of three Docker containers:
 1. **Clone or download this POC**
 
 2. **Navigate to the project directory**:
-   ```bash
-   cd wolfssl-poc
-   ```
+
+```bash
+cd wolfssl-poc-c
+```
 
 3. **Start the entire stack**:
-   ```bash
-   docker-compose up --build
-   ```
+
+```bash
+docker-compose up --build
+```
 
 This will:
+
 - Build all three containers
 - Generate certificates via the CA
 - Start the server
@@ -72,6 +84,7 @@ All certificates are stored in the `./certs` directory and shared via Docker vol
 ### Server (C + WolfSSL)
 
 The server:
+
 - Written in C using WolfSSL library directly
 - Listens on port 8443
 - Requires client certificates (mutual TLS)
@@ -81,6 +94,7 @@ The server:
 ### Client (C + WolfSSL)
 
 The client:
+
 - Written in C using WolfSSL library directly
 - Connects to the server using its certificate
 - Makes HTTPS requests to test endpoints
@@ -93,10 +107,10 @@ After the initial automated tests, you can run additional tests:
 
 ```bash
 # Run the test suite again
-docker exec -it wolfssl-client /app/wolfssl-client
+docker exec -it wolfssl-client-c /app/wolfssl-client
 
 # Open an interactive shell in the client
-docker exec -it wolfssl-client /bin/bash
+docker exec -it wolfssl-client-c /bin/bash
 
 # Then manually run the client
 /app/wolfssl-client
@@ -195,18 +209,23 @@ wolfssl-poc/
 ## Key Features
 
 ### Mutual TLS Authentication
+
 Both client and server verify each other's certificates, providing strong authentication.
 
 ### WolfSSL Integration
+
 Direct C implementation using the WolfSSL library for optimal performance and reliability.
 
 ### Certificate Management
+
 Shows a complete PKI setup with CA, server, and client certificates.
 
 ### Docker Networking
+
 Containers communicate over a private Docker network with proper DNS resolution.
 
 ### Volume Sharing
+
 Certificates are generated once and shared across containers via volumes.
 
 ## Security Features
@@ -220,6 +239,7 @@ Certificates are generated once and shared across containers via volumes.
 ## Troubleshooting
 
 ### Certificates not generated
+
 ```bash
 # Check CA container logs
 docker-compose logs ca
@@ -229,6 +249,7 @@ docker-compose run ca /ca/generate-certs.sh
 ```
 
 ### Server won't start
+
 ```bash
 # Check server logs
 docker-compose logs server
@@ -238,34 +259,41 @@ ls -l certs/
 ```
 
 ### Client connection fails
+
 ```bash
 # Check client logs
 docker-compose logs client
 
 # Verify network connectivity
-docker exec -it wolfssl-client ping server
+docker exec -it wolfssl-client-c ping server
 ```
 
 ### Port already in use
+
 If port 8443 is already in use, modify `docker-compose.yml`:
+
 ```yaml
 ports:
-  - "9443:8443"  # Use different host port
+  - "9443:8443" # Use different host port
 ```
 
 ## Customization
 
 ### Change TLS Version
+
 Edit server.c and client.c to use TLS 1.3:
+
 ```c
 ctx = wolfSSL_CTX_new(wolfTLSv1_3_server_method());  // server
 ctx = wolfSSL_CTX_new(wolfTLSv1_3_client_method());  // client
 ```
 
 ### Add More Endpoints
+
 Edit server.c's `get_response_body` function to add new paths.
 
 ### Adjust Certificate Validity
+
 Edit `ca/generate-certs.sh` and change the `-days` parameter.
 
 ## Learning Resources

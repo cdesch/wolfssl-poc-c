@@ -17,7 +17,7 @@ docker-compose up --build
 docker-compose logs -f
 
 # Run tests
-docker exec -it wolfssl-client /app/wolfssl-client
+docker exec -it wolfssl-client-c /app/wolfssl-client
 
 # Stop everything
 docker-compose down
@@ -70,10 +70,10 @@ openssl verify -CAfile certs/ca-cert.pem certs/server-cert.pem
 
 ```bash
 # Client shell
-docker exec -it wolfssl-client /bin/bash
+docker exec -it wolfssl-client-c /bin/bash
 
 # Server shell
-docker exec -it wolfssl-server /bin/bash
+docker exec -it wolfssl-server-c /bin/bash
 ```
 
 ## Architecture
@@ -100,4 +100,4 @@ Client → C HTTPS client
 **Port conflict**: Change `8443:8443` in docker-compose.yml
 **Certificates missing**: `docker-compose run ca /ca/generate-certs.sh`
 **Connection refused**: Check `docker-compose logs server`
-**Network issues**: `docker exec -it wolfssl-client ping server`
+**Network issues**: `docker exec -it wolfssl-client-c ping server`

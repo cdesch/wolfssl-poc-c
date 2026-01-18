@@ -11,6 +11,7 @@
 **Solution**: The POC has been updated to use native C implementation instead of Python wrappers, which provides better stability and compatibility.
 
 If you still encounter this:
+
 1. Ensure you're using the latest version of the POC
 2. Rebuild containers from scratch: `docker-compose down -v && docker-compose up --build`
 
@@ -21,6 +22,7 @@ If you still encounter this:
 **Problem**: Server or client fails with "certificate not found" errors.
 
 **Solution**:
+
 ```bash
 # Check if certificates exist
 ls -lh certs/
@@ -39,6 +41,7 @@ ls -lh certs/
 **Problem**: Server container exits immediately or won't start.
 
 **Diagnosis**:
+
 ```bash
 # Check server logs
 docker-compose logs server
@@ -48,11 +51,13 @@ docker-compose logs server | grep ERROR
 ```
 
 **Common Causes**:
+
 1. **Port already in use**: Change port in docker-compose.yml
 2. **Missing certificates**: Run CA container first
 3. **Build failure**: Check build logs
 
 **Solutions**:
+
 ```bash
 # Rebuild server
 docker-compose build server
@@ -68,6 +73,7 @@ docker-compose up server
 **Problem**: Client shows "connection refused" or timeout errors.
 
 **Diagnosis**:
+
 ```bash
 # Check if server is running
 docker-compose ps
@@ -80,6 +86,7 @@ docker exec -it wolfssl-client nc -zv server 8443
 ```
 
 **Solutions**:
+
 1. Ensure server is running: `docker-compose ps`
 2. Verify network: `docker network ls`
 3. Check firewall rules if testing from host
@@ -91,6 +98,7 @@ docker exec -it wolfssl-client nc -zv server 8443
 **Problem**: Connection established but SSL handshake fails.
 
 **Common Errors**:
+
 - "peer did not return a certificate"
 - "unable to verify the first certificate"
 - "certificate verify failed"
@@ -98,6 +106,7 @@ docker exec -it wolfssl-client nc -zv server 8443
 **Solutions**:
 
 1. **Verify certificates are valid**:
+
 ```bash
 # Check CA cert
 openssl x509 -in certs/ca-cert.pem -text -noout
@@ -108,6 +117,7 @@ openssl verify -CAfile certs/ca-cert.pem certs/client-cert.pem
 ```
 
 2. **Regenerate certificates**:
+
 ```bash
 # Remove old certificates
 docker-compose down
@@ -118,6 +128,7 @@ docker-compose up --build
 ```
 
 3. **Check certificate permissions**:
+
 ```bash
 # Certificates should be readable
 ls -l certs/
@@ -131,9 +142,10 @@ ls -l certs/
 **Problem**: "bind: address already in use"
 
 **Solution**: Change the host port in docker-compose.yml:
+
 ```yaml
 ports:
-  - "9443:8443"  # Use port 9443 on host instead
+  - "9443:8443" # Use port 9443 on host instead
 ```
 
 Then access via: `https://localhost:9443`
@@ -147,6 +159,7 @@ Then access via: `https://localhost:9443`
 **Solutions**:
 
 1. **Check internet connectivity** (needed to clone WolfSSL):
+
 ```bash
 ping github.com
 ```
@@ -156,6 +169,7 @@ ping github.com
    - Linux: Check available resources
 
 3. **Clean rebuild**:
+
 ```bash
 docker-compose down
 docker system prune -a  # Warning: removes all unused images
@@ -169,6 +183,7 @@ docker-compose build --no-cache
 **Problem**: Container repeatedly restarts.
 
 **Diagnosis**:
+
 ```bash
 # Check restart count
 docker-compose ps
@@ -178,6 +193,7 @@ docker-compose logs --tail=50 server
 ```
 
 **Solutions**:
+
 1. Check for port conflicts
 2. Verify certificate files exist and are readable
 3. Review application logs for errors
@@ -191,12 +207,14 @@ docker-compose logs --tail=50 server
 **Solutions**:
 
 1. **Verify port mapping**:
+
 ```bash
 docker-compose ps
 # Should show 0.0.0.0:8443->8443/tcp
 ```
 
 2. **Test with proper certificates**:
+
 ```bash
 # Correct curl command
 curl --cacert certs/ca-cert.pem \
@@ -212,6 +230,7 @@ curl -v --cacert certs/ca-cert.pem \
 ```
 
 3. **Check if server is listening**:
+
 ```bash
 # From host
 netstat -an | grep 8443
@@ -227,6 +246,7 @@ lsof -i :8443
 **Problem**: "error while loading shared libraries: libwolfssl.so"
 
 **Solution**: This should not happen in Docker containers. If it does:
+
 ```bash
 # Rebuild with clean state
 docker-compose build --no-cache
@@ -242,6 +262,7 @@ docker run --rm wolfssl-server ldconfig -p | grep wolfssl
 ### Slow Build Times
 
 **Solutions**:
+
 1. Use Docker BuildKit: `DOCKER_BUILDKIT=1 docker-compose build`
 2. Parallel builds: Already configured with `make -j$(nproc)`
 3. Cache WolfSSL build in custom base image
@@ -251,6 +272,7 @@ docker run --rm wolfssl-server ldconfig -p | grep wolfssl
 **Normal**: First startup takes 5-10 seconds for certificate generation.
 
 **If slower**:
+
 1. Check system resources
 2. Verify no competing processes
 3. Review logs for warnings
@@ -262,6 +284,7 @@ docker run --rm wolfssl-server ldconfig -p | grep wolfssl
 ### Enable WolfSSL Debug Logging
 
 Edit Dockerfiles to add `--enable-debug` (already included):
+
 ```dockerfile
 ./configure \
     --enable-debug \
@@ -270,6 +293,7 @@ Edit Dockerfiles to add `--enable-debug` (already included):
 ```
 
 Then in source code, add:
+
 ```c
 wolfSSL_Debugging_ON();  // Enable debug output
 ```
@@ -277,6 +301,7 @@ wolfSSL_Debugging_ON();  // Enable debug output
 ### Inspect SSL Connection Details
 
 Add to client.c after handshake:
+
 ```c
 // Get detailed cipher info
 printf("Protocol: %s\n", wolfSSL_get_version(ssl));
@@ -312,6 +337,7 @@ If you encounter issues not covered here:
 ## Cleanup and Reset
 
 **Complete reset** (use when all else fails):
+
 ```bash
 # Stop and remove everything
 docker-compose down -v
