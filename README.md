@@ -5,7 +5,7 @@ A complete proof-of-concept demonstrating secure HTTPS communication using WolfS
 ## Quick
 
 ```shell
-make build
+make build # or 'docker-compose build'
 docker compose up
 ## In separate terminal
 docker exec -it wolfssl-client-c /app/wolfssl-client
